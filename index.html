@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作业答案共享</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>作业答案共享</h1>
+  <p id="status">加载中...</p>
+</header>
+
+<section id="controls">
+  <input id="search" placeholder="按文件名搜索">
+  <select id="ext-filter"><option value="">全部类型</option></select>
+  <select id="sort">
+    <option value="name-asc">名称 A→Z</option>
+    <option value="name-desc">名称 Z→A</option>
+    <option value="size-desc">大小 大→小</option>
+    <option value="size-asc">大小 小→大</option>
+  </select>
+</section>
+
+<section id="tag-bar"></section>
+
+<main id="grid"></main>
+
+<div id="preview" class="hidden">
+  <div id="preview-toolbar">
+    <span id="preview-title"></span>
+    <span id="preview-actions">
+      <button id="btn-zoom-in">放大</button>
+      <button id="btn-zoom-out">缩小</button>
+      <button id="btn-rotate">旋转</button>
+      <button id="btn-reset">重置</button>
+      <a id="btn-download" download>下载</a>
+      <button id="btn-close">关闭</button>
+    </span>
+  </div>
+  <div id="preview-body"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
