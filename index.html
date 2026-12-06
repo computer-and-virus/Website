@@ -48,8 +48,8 @@
         <div class="header-actions">
           <button id="btn-lang" title="Language">EN</button>
           <button id="btn-multi-select"><span id="multi-text" data-i18n="btn_multi">☑️ 多选</span></button>
-          <button id="btn-image-fit" class="hidden">🖼️ <span id="fit-text" data-i18n="btn_fill">铺满</span></button>
-          <button id="view-toggle">🔲 <span id="view-text" data-i18n="btn_list">列表</span></button>
+          <button id="btn-image-fit" class="hidden"><span id="fit-text" data-i18n="btn_fill">🖼️ 铺满</span></button>
+          <button id="view-toggle"><span id="view-text" data-i18n="btn_list">🔲 列表</span></button>
           <button id="theme-toggle" title="深浅色">🌙</button>
         </div>
       </div>
@@ -58,7 +58,7 @@
         <div class="search-box">
           <input id="search" placeholder="多关键词搜索 (按 / 聚焦)" data-i18n-ph="search_ph">
           <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
-          <button id="btn-recent" title="最近7天">🔥 <span data-i18n="btn_recent">最近更新</span></button>
+          <button id="btn-recent"><span data-i18n="btn_recent">🔥 最近更新</span></button>
         </div>
         <select id="ext-filter"><option value="" data-i18n="all_types">全部类型</option></select>
         <select id="sort">
@@ -113,7 +113,7 @@
 
     <div class="setting-group flex-group">
       <label data-i18n="settings_default_view">默认列表视图</label>
-      <input type="checkbox" id="chk-default-list">
+      <input type="checkbox" id="chk-default-view">
     </div>
 
     <div class="setting-group flex-group">
@@ -146,12 +146,12 @@
         <option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option><option value="2">2.0x</option>
       </select>
       <button id="btn-pdf-view" class="hidden" data-i18n="btn_pdf_view">单页/双页</button>
-      <button id="btn-prev">◀</button>
-      <button id="btn-next">▶</button>
-      <button id="btn-zoom-in" class="hidden">➕</button>
-      <button id="btn-zoom-out" class="hidden">➖</button>
-      <button id="btn-rotate" class="hidden">🔄</button>
-      <button id="btn-reset" class="hidden">♻️</button>
+      <button id="btn-prev" data-i18n="btn_prev">◀ 上一张</button>
+      <button id="btn-next" data-i18n="btn_next">下一张 ▶</button>
+      <button id="btn-zoom-in" class="hidden" data-i18n="btn_zoom_in">➕ 放大</button>
+      <button id="btn-zoom-out" class="hidden" data-i18n="btn_zoom_out">➖ 缩小</button>
+      <button id="btn-rotate" class="hidden" data-i18n="btn_rotate">🔄 旋转</button>
+      <button id="btn-reset" class="hidden" data-i18n="btn_reset">♻️ 重置</button>
       <button id="btn-fullscreen" class="hidden" data-i18n="btn_full">全屏</button>
       <a id="btn-open-new" target="_blank" class="hidden" data-i18n="btn_new">新标签页</a>
       <a id="btn-download" download data-i18n="btn_dl">下载</a>
