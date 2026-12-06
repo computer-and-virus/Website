@@ -8,14 +8,19 @@
 </head>
 <body>
 <header>
-  <h1>作业答案共享</h1>
-  <p id="status">加载中...</p>
+  <div class="header-left">
+    <h1>作业答案共享</h1>
+    <p id="status">加载中...</p>
+  </div>
+  <button id="theme-toggle" title="切换深浅色">🌙</button>
 </header>
 
 <section id="controls">
-  <input id="search" placeholder="按文件名搜索">
+  <input id="search" placeholder="按文件名搜索 (按 / 快速聚焦)">
   <select id="ext-filter"><option value="">全部类型</option></select>
   <select id="sort">
+    <option value="time-desc">时间 最新→最旧</option>
+    <option value="time-asc">时间 最旧→最新</option>
     <option value="name-asc">名称 A→Z</option>
     <option value="name-desc">名称 Z→A</option>
     <option value="size-desc">大小 大→小</option>
@@ -23,20 +28,25 @@
   </select>
 </section>
 
-<section id="tag-bar"></section>
+<section id="tag-bar-container">
+  <div id="tag-bar"></div>
+  <button id="clear-tags" class="hidden">清空筛选</button>
+</section>
 
+<div id="loading" class="hidden">加载中，请稍候...</div>
 <main id="grid"></main>
 
 <div id="preview" class="hidden">
   <div id="preview-toolbar">
     <span id="preview-title"></span>
     <span id="preview-actions">
-      <button id="btn-zoom-in">放大</button>
-      <button id="btn-zoom-out">缩小</button>
-      <button id="btn-rotate">旋转</button>
-      <button id="btn-reset">重置</button>
+      <button id="btn-zoom-in" class="hidden">放大</button>
+      <button id="btn-zoom-out" class="hidden">缩小</button>
+      <button id="btn-rotate" class="hidden">旋转</button>
+      <button id="btn-reset" class="hidden">重置</button>
+      <a id="btn-open-new" target="_blank" class="hidden">新标签页打开</a>
       <a id="btn-download" download>下载</a>
-      <button id="btn-close">关闭</button>
+      <button id="btn-close">关闭 (Esc)</button>
     </span>
   </div>
   <div id="preview-body"></div>
