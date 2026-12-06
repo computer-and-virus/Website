@@ -46,7 +46,7 @@ body.has-bg { background-size: cover; background-position: center; background-at
 .nav-item { padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; transition: background 0.2s; }
 .nav-item:hover { background: var(--btn-hover); }
 .nav-item.active { background: var(--tag-bg); color: var(--tag-text); font-weight: 600; }
-.sidebar-btn { width: 100%; text-align: left; padding: 8px 12px; background: transparent; border: 1px solid transparent; color: var(--text); border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.sidebar-btn { width: 100%; text-align: left; padding: 8px 12px; background: transparent; border: 1px solid transparent; color: var(--text); border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
 .sidebar-btn:hover { background: var(--btn-hover); }
 .sidebar-btn.active { background: var(--tag-bg); color: var(--tag-text); }
 
@@ -65,7 +65,7 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 #controls input { flex: 1; padding-right: 32px; }
 #controls input:focus, #controls select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--tag-bg); }
 #btn-clear-search { position: absolute; right: 120px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 18px; color: var(--gray-text); cursor: pointer; }
-#btn-recent { padding: 0 12px; background: var(--card-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+#btn-recent { padding: 0 12px; background: var(--card-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s; }
 #btn-recent.active { background: var(--tag-bg); color: var(--primary); border-color: var(--primary); }
 
 #tag-bar-container { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -83,10 +83,10 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 .empty-state p { font-size: 16px; margin: 0 0 16px; }
 .empty-state button { padding: 8px 16px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
 
-/* 网格视图 */
+/* 网格视图与动画 */
 #grid.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 #grid.view-grid.compact { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.view-grid .card { border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; background: var(--card-bg); transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+.view-grid .card { border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; background: var(--card-bg); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; position: relative; }
 .view-grid .card:hover { transform: translateY(-4px); box-shadow: var(--hover-shadow); border-color: var(--gray-text); }
 .view-grid .card-thumb { height: 140px; background: var(--btn-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0; }
 .view-grid .compact .card-thumb { height: 100px; }
@@ -99,9 +99,9 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 .view-grid .card-info { display: flex; justify-content: space-between; }
 .view-grid .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed var(--border); padding-top: 10px; }
 
-/* 列表视图 (彻底修复星号乱飘问题) */
+/* 列表视图 */
 #grid.view-list { display: flex; flex-direction: column; gap: 8px; }
-.view-list .card { border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; background: var(--card-bg); padding: 8px 16px; position: relative; }
+.view-list .card { border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; background: var(--card-bg); padding: 8px 16px; position: relative; transition: background 0.2s ease, border-color 0.2s ease; }
 .view-list .card:hover { border-color: var(--gray-text); background: var(--btn-bg); }
 .view-list .card-thumb { width: 48px; height: 48px; margin-right: 16px; border-radius: 6px; overflow: hidden; background: var(--btn-bg); display: flex; align-items: center; justify-content: center; }
 .view-list .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -110,8 +110,6 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 .view-list .card-name .highlight { color: var(--primary); }
 .view-list .card-meta { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--gray-text); }
 .view-list .card-actions { display: flex; gap: 8px; }
-
-/* 修复列表视图下的星标和复选框为内联 */
 .view-list .star-btn { position: static; background: transparent; color: var(--gray-text); width: 24px; height: 24px; margin-right: 12px; font-size: 18px; }
 .view-list .star-btn.active { color: #e3b341; }
 .view-list .checkbox-wrap { position: static; margin-right: 12px; box-shadow: none; background: transparent; }
@@ -128,7 +126,8 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 .card-actions button:hover, .card-actions a:hover { background: var(--btn-hover); border-color: var(--gray-text); }
 .card-actions svg { width: 16px; height: 16px; fill: currentColor; }
 
-.star-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.3); border: none; color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; font-size: 16px; backdrop-filter: blur(4px); }
+.star-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.3); border: none; color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; font-size: 16px; backdrop-filter: blur(4px); transition: transform 0.2s; }
+.star-btn:hover { transform: scale(1.1); }
 .star-btn.active { color: #e3b341; }
 .checkbox-wrap { position: absolute; top: 10px; left: 10px; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.8); border-radius: 4px; }
 .checkbox-wrap input { width: 18px; height: 18px; cursor: pointer; }
@@ -148,24 +147,28 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 #audio-wave .bar:nth-child(5) { animation-delay: 0.5s; height: 20px; }
 @keyframes wave { from { height: 10px; } to { height: 60px; } }
 
-/* 弹窗、预览与设置 */
+/* 弹窗与预览 */
 .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
-.modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 90%; max-width: 450px; }
+.modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 90%; max-width: 450px; animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 .setting-group { margin-bottom: 16px; }
 .setting-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
 .setting-group input[type="text"] { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
 .setting-group.flex-group { display: flex; justify-content: space-between; align-items: center; }
 .setting-group.flex-group label { margin-bottom: 0; }
 .setting-group input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
-.btn-primary { width: 100%; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
-.btn-secondary { width: 100%; padding: 10px; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; cursor: pointer; }
+.btn-primary { width: 100%; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; transition: opacity 0.2s; }
+.btn-primary:hover { opacity: 0.8; }
+.btn-secondary { width: 100%; padding: 10px; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+.btn-secondary:hover { background: var(--btn-hover); }
 
 #preview { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 1000; display: flex; flex-direction: column; }
 #preview-toolbar { display: flex; justify-content: space-between; padding: 10px 16px; color: #fff; background: rgba(0,0,0,0.4); flex-wrap: wrap; gap: 12px; }
 #preview-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-#preview-actions button, #preview-actions a, #preview-actions select { padding: 6px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; background: transparent; color: #fff; cursor: pointer; }
+#preview-actions button, #preview-actions a, #preview-actions select { padding: 6px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; background: transparent; color: #fff; cursor: pointer; transition: background 0.2s; }
+#preview-actions button:hover, #preview-actions a:hover { background: rgba(255,255,255,0.2); }
 #preview-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 16px; flex-direction: column; }
-#preview-body img { max-width: 100%; max-height: 100%; user-select: none; }
+#preview-body img { max-width: 100%; max-height: 100%; user-select: none; animation: fadeIn 0.3s ease-in-out; }
 #preview-body pre { width: 100%; height: 100%; overflow: auto; background: rgba(13,17,23,0.8); color: #e6edf3; padding: 20px; border-radius: 8px; font-family: 'Consolas', monospace; margin: 0; white-space: pre-wrap; }
 #preview-body .md-body { width: 100%; height: 100%; overflow: auto; background: var(--card-bg); color: var(--text); padding: 30px; border-radius: 8px; line-height: 1.8; }
 #preview-body .md-body h1, #preview-body .md-body h2 { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
@@ -173,7 +176,7 @@ header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; 
 #preview-body .md-body pre { background: var(--btn-bg) !important; color: var(--text) !important; padding: 12px; }
 
 #filmstrip { display: flex; gap: 8px; padding: 10px; background: rgba(0,0,0,0.6); overflow-x: auto; height: 90px; }
-.filmstrip-item { width: 70px; height: 70px; flex-shrink: 0; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: 0.5; }
+.filmstrip-item { width: 70px; height: 70px; flex-shrink: 0; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: 0.5; transition: opacity 0.2s; }
 .filmstrip-item.active { opacity: 1; border: 2px solid var(--primary); }
 
 @media (max-width: 768px) {
