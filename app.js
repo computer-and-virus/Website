@@ -136,10 +136,16 @@ function renderGrid() {
     return;
   }
   
+  // 使用 SVG 替换 emoji
+  const svgPreview = `<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`;
+  const svgCopy = `<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>`;
+  const svgDownload = `<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>`;
+
   filteredFiles.forEach((f, index) => {
     const cat = categoryOf(f.ext || extOf(f.name));
     const card = document.createElement('div'); card.className = 'card';
     
+    // 缩略图
     const thumb = document.createElement('div'); thumb.className = 'card-thumb';
     if (cat === 'image') {
       const icon = document.createElement('span'); icon.className = 'type-icon'; icon.textContent = '🖼️';
@@ -152,24 +158,44 @@ function renderGrid() {
       const icon = document.createElement('span'); icon.className = 'type-icon'; icon.textContent = typeIcon(cat); thumb.appendChild(icon); thumb.onclick = () => openPreview(index);
     }
 
+    // 主体内容
     const body = document.createElement('div'); body.className = 'card-body';
-    const nameEl = document.createElement('div'); nameEl.className = 'card-name'; nameEl.textContent = f.name;
+    
+    // 标题
+    const nameEl = document.createElement('div'); nameEl.className = 'card-name'; nameEl.textContent = f.name; nameEl.title = f.name;
+    
+    // 标签胶囊
     const tagsEl = document.createElement('div'); tagsEl.className = 'card-tags';
     f.tags.forEach(t => { const s = document.createElement('span'); s.className = 'card-tag'; s.textContent = t; tagsEl.appendChild(s); });
 
+    // 底部信息与按钮
     const meta = document.createElement('div'); meta.className = 'card-meta';
-    const info = document.createElement('div'); 
-    info.innerHTML = `<span>${formatSize(f.size)}</span> <span class="card-time">${formatTime(f.time)}</span>`;
+    
+    const info = document.createElement('div'); info.className = 'card-info';
+    info.innerHTML = `<span>📦 ${formatSize(f.size)}</span> <span>🕒 ${formatTime(f.time)}</span>`;
     
     const actions = document.createElement('div'); actions.className = 'card-actions';
+    
+    // 预览按钮
     if (!NO_PREVIEW_EXT.includes(extOf(f.name))) {
-      const pv = document.createElement('button'); pv.textContent = '👁️'; pv.title = '预览'; pv.onclick = () => openPreview(index); actions.appendChild(pv);
+      const pv = document.createElement('button'); pv.innerHTML = `${svgPreview} 预览`; 
+      pv.onclick = () => openPreview(index); actions.appendChild(pv);
     }
-    const cp = document.createElement('button'); cp.textContent = '🔗'; cp.title = '复制链接';
-    cp.onclick = (e) => { e.stopPropagation(); navigator.clipboard.writeText(f.url).then(() => { cp.textContent = '✅'; setTimeout(() => cp.textContent = '🔗', 2000); }); }; 
+    
+    // 复制按钮
+    const cp = document.createElement('button'); cp.innerHTML = `${svgCopy} 链接`;
+    cp.onclick = (e) => { 
+      e.stopPropagation(); 
+      navigator.clipboard.writeText(f.url).then(() => { 
+        cp.innerHTML = `${svgCopy} 已复制`; 
+        setTimeout(() => cp.innerHTML = `${svgCopy} 链接`, 2000); 
+      }); 
+    }; 
     actions.appendChild(cp);
     
-    const dl = document.createElement('a'); dl.href = f.url; dl.download = f.name; dl.textContent = '⬇️'; dl.title = '下载'; actions.appendChild(dl);
+    // 下载按钮
+    const dl = document.createElement('a'); dl.href = f.url; dl.download = f.name; dl.innerHTML = `${svgDownload} 下载`;
+    actions.appendChild(dl);
 
     meta.appendChild(info); meta.appendChild(actions);
     body.appendChild(nameEl); body.appendChild(tagsEl); body.appendChild(meta);
