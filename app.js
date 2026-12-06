@@ -3,7 +3,7 @@ const CFG = {
   repo: 'Website',
   branch: 'main',
   pagesBase: '',
-  buildDate: '2026-12-01T00:00:00' // 设定你的建站时间，用于计算运行时长
+  buildDate: '2026-12-04T00:00:00' // 设定你的建站时间，用于计算运行时长
 };
 if (!CFG.pagesBase) CFG.pagesBase = `https://${CFG.owner}.github.io/${CFG.repo}/`;
 
