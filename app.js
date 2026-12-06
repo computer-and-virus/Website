@@ -3,7 +3,7 @@ const CFG = {
   repo: 'Website',
   branch: 'main',
   pagesBase: '',
-  buildDate: '2026-12-04T00:00:00' // 设定你的建站时间，用于计算运行时长
+  buildDate: '2026-12-01T00:00:00'
 };
 if (!CFG.pagesBase) CFG.pagesBase = `https://${CFG.owner}.github.io/${CFG.repo}/`;
 
@@ -22,6 +22,7 @@ let showAllTags = sessionStorage.getItem('showAllTags') === 'true';
 let previewIndex = -1;
 let previewState = { scale: 1, rotate: 0, tx: 0, ty: 0, isImage: false, isDragging: false, startX: 0, startY: 0 };
 let debounceTimer = null;
+let isCompactGrid = localStorage.getItem('isCompactGrid') === 'true';
 
 // ===== 时间更新逻辑 =====
 function updateTimeWidgets() {
@@ -29,7 +30,6 @@ function updateTimeWidgets() {
   const localTimeEl = document.getElementById('local-time');
   const uptimeEl = document.getElementById('uptime');
   
-  // 本地时间 (YYYY/MM/DD HH:mm:ss)
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const date = String(now.getDate()).padStart(2, '0');
@@ -38,7 +38,6 @@ function updateTimeWidgets() {
   const seconds = String(now.getSeconds()).padStart(2, '0');
   localTimeEl.textContent = `🕒 ${year}/${month}/${date} ${hours}:${minutes}:${seconds}`;
 
-  // 运行时间
   const diff = now - new Date(CFG.buildDate);
   if (diff > 0) {
     const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -53,7 +52,7 @@ function updateTimeWidgets() {
 setInterval(updateTimeWidgets, 1000);
 updateTimeWidgets();
 
-// ===== 主题与视图 =====
+// ===== 主题与自定义颜色 =====
 const themeToggle = document.getElementById('theme-toggle');
 const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.setAttribute('data-theme', currentTheme);
@@ -65,16 +64,47 @@ themeToggle.onclick = () => {
   themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
 };
 
+// 自定义主题色
+const colorDots = document.querySelectorAll('.color-dot');
+function applyCustomColor(color) {
+  const colors = {
+    blue: { primary: '#0969da', tagBg: 'rgba(9,105,218,0.1)', tagText: '#0969da' },
+    green: { primary: '#1a7f37', tagBg: 'rgba(26,127,55,0.1)', tagText: '#1a7f37' },
+    purple: { primary: '#8250df', tagBg: 'rgba(130,80,223,0.1)', tagText: '#8250df' },
+    red: { primary: '#cf222e', tagBg: 'rgba(207,34,46,0.1)', tagText: '#cf222e' }
+  };
+  const c = colors[color] || colors.blue;
+  document.body.style.setProperty('--custom-primary', c.primary);
+  document.body.style.setProperty('--custom-tag-bg', c.tagBg);
+  document.body.style.setProperty('--custom-tag-text', c.tagText);
+  localStorage.setItem('themeColor', color);
+  colorDots.forEach(d => d.classList.toggle('active', d.dataset.color === color));
+}
+const savedColor = localStorage.getItem('themeColor') || 'blue';
+applyCustomColor(savedColor);
+colorDots.forEach(dot => { dot.onclick = () => applyCustomColor(dot.dataset.color); });
+
+// ===== 视图模式与密度 =====
 const gridEl = document.getElementById('grid');
 const viewToggle = document.getElementById('view-toggle');
+const densityBtn = document.getElementById('btn-density');
 let viewMode = localStorage.getItem('viewMode') || 'grid';
+
 function applyViewMode() {
   gridEl.className = viewMode === 'grid' ? 'view-grid' : 'view-list';
+  if (viewMode === 'grid' && isCompactGrid) gridEl.classList.add('compact');
   viewToggle.textContent = viewMode === 'grid' ? '🔲 列表' : '🔳 网格';
+  densityBtn.style.display = viewMode === 'grid' ? 'block' : 'none';
+  densityBtn.textContent = isCompactGrid ? '◫ 大图' : '◫ 紧凑';
 }
 viewToggle.onclick = () => {
   viewMode = viewMode === 'grid' ? 'list' : 'grid';
   localStorage.setItem('viewMode', viewMode);
+  applyViewMode();
+};
+densityBtn.onclick = () => {
+  isCompactGrid = !isCompactGrid;
+  localStorage.setItem('isCompactGrid', isCompactGrid);
   applyViewMode();
 };
 applyViewMode();
@@ -85,17 +115,8 @@ function encodePath(path) { return path.split('/').map(encodeURIComponent).join(
 function formatSize(bytes) { if (bytes < 1024) return bytes + ' B'; if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB'; return (bytes/1024/1024).toFixed(1) + ' MB'; }
 function formatTime(ms) { const d = new Date(ms); return d.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
 function categoryOf(ext) { if (IMAGE_EXT.includes(ext)) return 'image'; if (VIDEO_EXT.includes(ext)) return 'video'; if (AUDIO_EXT.includes(ext)) return 'audio'; if (PDF_EXT.includes(ext)) return 'pdf'; if (TEXT_EXT.includes(ext)) return 'text'; return 'other'; }
-
-// 图标映射（彩色）
 function getIconInfo(cat) {
-  const map = {
-    pdf: { emoji: '📄', cls: 'pdf' },
-    video: { emoji: '🎬', cls: 'video' },
-    audio: { emoji: '🎵', cls: 'video' }, // 音频共用紫色
-    image: { emoji: '🖼️', cls: 'image' },
-    text: { emoji: '📝', cls: 'text' },
-    other: { emoji: '📦', cls: 'other' }
-  };
+  const map = { pdf: { emoji: '📄', cls: 'pdf' }, video: { emoji: '🎬', cls: 'video' }, audio: { emoji: '🎵', cls: 'video' }, image: { emoji: '🖼️', cls: 'image' }, text: { emoji: '📝', cls: 'text' }, other: { emoji: '📦', cls: 'other' } };
   return map[cat] || map.other;
 }
 
@@ -104,6 +125,7 @@ function renderTagBar() {
   const bar = document.getElementById('tag-bar');
   const clearBtn = document.getElementById('clear-tags');
   const expandBtn = document.getElementById('btn-expand-tags');
+  const copyListBtn = document.getElementById('btn-copy-list');
   
   const tagSet = new Set();
   allFiles.forEach(f => f.tags.forEach(t => tagSet.add(t)));
@@ -126,16 +148,13 @@ function renderTagBar() {
   if (tags.length > 10) {
     expandBtn.classList.remove('hidden');
     expandBtn.textContent = showAllTags ? '收起标签' : '展开更多标签';
-    expandBtn.onclick = () => { 
-      showAllTags = !showAllTags; 
-      sessionStorage.setItem('showAllTags', showAllTags);
-      renderTagBar(); 
-    };
+    expandBtn.onclick = () => { showAllTags = !showAllTags; sessionStorage.setItem('showAllTags', showAllTags); renderTagBar(); };
   } else {
     expandBtn.classList.add('hidden');
   }
   
   clearBtn.classList.toggle('hidden', activeTags.size === 0 && !isRecentOnly);
+  copyListBtn.classList.toggle('hidden', activeTags.size === 0 && !isRecentOnly);
 }
 
 function renderExtFilter() {
@@ -166,9 +185,25 @@ function restoreFromURL() {
   if (params.get('recent') === '1') { isRecentOnly = true; document.getElementById('btn-recent').classList.add('active'); }
 }
 
+// 获取日期分组
+function getDateGroup(timeMs) {
+  const now = new Date();
+  const d = new Date(timeMs);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diffDays = Math.floor((today - target) / (1000 * 60 * 60 * 24));
+  
+  if (diffDays === 0) return '今天';
+  if (diffDays === 1) return '昨天';
+  if (diffDays < 7) return '本周内';
+  return '更早';
+}
+
 function renderGrid() {
   gridEl.innerHTML = '';
   filteredFiles = applyFilters();
+  const sortMode = document.getElementById('sort').value;
+  const isTimeSort = sortMode.startsWith('time');
   
   if (filteredFiles.length === 0) {
     gridEl.innerHTML = `
@@ -184,46 +219,66 @@ function renderGrid() {
   const svgCopy = `<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>`;
   const svgDownload = `<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>`;
 
+  let currentGroup = '';
+
   filteredFiles.forEach((f, index) => {
+    // 日期分组逻辑
+    if (isTimeSort) {
+      const groupName = getDateGroup(f.time);
+      if (groupName !== currentGroup) {
+        gridEl.insertAdjacentHTML('beforeend', `<div class="date-group-header">${groupName}</div>`);
+        currentGroup = groupName;
+      }
+    }
+
     const cat = categoryOf(f.ext || extOf(f.name));
     const iconInfo = getIconInfo(cat);
     const card = document.createElement('div'); card.className = 'card';
     
+    // 缩略图
     const thumb = document.createElement('div'); thumb.className = 'card-thumb';
     if (cat === 'image') {
       const icon = document.createElement('span'); icon.className = `type-icon ${iconInfo.cls}`; icon.textContent = iconInfo.emoji;
       thumb.appendChild(icon);
       thumb.onclick = (e) => {
         e.stopPropagation();
-        const img = document.createElement('img'); img.src = f.url; img.loading = 'lazy'; thumb.innerHTML = ''; thumb.appendChild(img);
+        thumb.innerHTML = '<div class="spinner"></div>';
+        const img = document.createElement('img'); 
+        img.src = f.url; 
+        img.className = 'img-fade-in';
+        img.loading = 'lazy'; 
+        img.onload = () => { thumb.innerHTML = ''; thumb.appendChild(img); };
+        img.onerror = () => { thumb.innerHTML = `<span class="type-icon ${iconInfo.cls}">${iconInfo.emoji}</span>`; };
       };
     } else {
       const icon = document.createElement('span'); icon.className = `type-icon ${iconInfo.cls}`; icon.textContent = iconInfo.emoji; 
       thumb.appendChild(icon); thumb.onclick = () => openPreview(index);
     }
 
+    // 主体内容
     const body = document.createElement('div'); body.className = 'card-body';
     const nameEl = document.createElement('div'); nameEl.className = 'card-name'; nameEl.textContent = f.name; nameEl.title = f.name;
+    
     const tagsEl = document.createElement('div'); tagsEl.className = 'card-tags';
     f.tags.forEach(t => { const s = document.createElement('span'); s.className = 'card-tag'; s.textContent = t; tagsEl.appendChild(s); });
 
     const meta = document.createElement('div'); meta.className = 'card-meta';
+    
+    // 点击触发信息面板
     const info = document.createElement('div'); info.className = 'card-info';
     info.innerHTML = `<span>📦 ${formatSize(f.size)}</span> <span>🕒 ${formatTime(f.time)}</span>`;
+    info.onclick = () => openInfoModal(f, cat);
     
     const actions = document.createElement('div'); actions.className = 'card-actions';
     if (!NO_PREVIEW_EXT.includes(extOf(f.name))) {
       const pv = document.createElement('button'); pv.innerHTML = `${svgPreview} 预览`; 
       pv.onclick = () => openPreview(index); actions.appendChild(pv);
     }
-    const cp = document.createElement('button'); cp.innerHTML = `${svgCopy} 复制 Markdown`;
+    const cp = document.createElement('button'); cp.innerHTML = `${svgCopy} 复制`;
     cp.onclick = (e) => { 
       e.stopPropagation(); 
       const md = `[${f.name}](${f.url})`;
-      navigator.clipboard.writeText(md).then(() => { 
-        cp.innerHTML = `${svgCopy} 已复制!`; 
-        setTimeout(() => cp.innerHTML = `${svgCopy} 复制 Markdown`, 2000); 
-      }); 
+      navigator.clipboard.writeText(md).then(() => { cp.innerHTML = `${svgCopy} 已复制`; setTimeout(() => cp.innerHTML = `${svgCopy} 复制`, 2000); }); 
     }; 
     actions.appendChild(cp);
     const dl = document.createElement('a'); dl.href = f.url; dl.download = f.name; dl.innerHTML = `${svgDownload} 下载`;
@@ -236,12 +291,18 @@ function renderGrid() {
 }
 
 function applyFilters() {
-  const q = document.getElementById('search').value.trim().toLowerCase();
+  const rawQ = document.getElementById('search').value.trim().toLowerCase();
+  const qKeywords = rawQ.split(/\s+/).filter(k => k);
   const ext = document.getElementById('ext-filter').value;
   const sort = document.getElementById('sort').value;
   let list = allFiles.slice();
   
-  if (q) list = list.filter(f => f.name.toLowerCase().includes(q));
+  if (qKeywords.length > 0) {
+    list = list.filter(f => {
+      const name = f.name.toLowerCase();
+      return qKeywords.every(kw => name.includes(kw));
+    });
+  }
   if (ext) list = list.filter(f => extOf(f.name) === ext);
   if (activeTags.size > 0) list = list.filter(f => Array.from(activeTags).every(t => f.tags.includes(t)));
   if (isRecentOnly) {
@@ -280,11 +341,57 @@ window.clearAllFilters = () => {
   triggerRender();
 };
 
+// ===== 信息面板弹窗 =====
+const infoModal = document.getElementById('info-modal');
+function openInfoModal(f, cat) {
+  document.getElementById('modal-title').textContent = f.name;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(f.url)}`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="margin-bottom:8px;"><strong>路径：</strong>${f.path}</div>
+    <div style="margin-bottom:8px;"><strong>分类：</strong>${f.tags.join(', ') || '无'}</div>
+    <div style="margin-bottom:8px;"><strong>类型：</strong>${cat.toUpperCase()}</div>
+    <div style="margin-bottom:8px;"><strong>大小：</strong>${formatSize(f.size)}</div>
+    <div style="margin-bottom:8px;"><strong>时间：</strong>${formatTime(f.time)}</div>
+    <div style="text-align:center; margin-top:16px;">
+      <img src="${qrUrl}" alt="QR Code">
+      <p style="font-size:12px;margin-top:4px;">扫码在手机上打开</p>
+    </div>
+  `;
+  infoModal.classList.remove('hidden');
+}
+document.getElementById('modal-close').onclick = () => infoModal.classList.add('hidden');
+infoModal.onclick = (e) => { if (e.target === infoModal) infoModal.classList.add('hidden'); };
+
 // ===== 预览逻辑 =====
 function resetPreviewState() {
   previewState = { scale: 1, rotate: 0, tx: 0, ty: 0, isImage: false, isDragging: false, startX: 0, startY: 0 };
   const img = document.querySelector('#preview-body img');
   if (img) img.style.transform = '';
+}
+
+function renderFilmstrip() {
+  const strip = document.getElementById('filmstrip');
+  const images = filteredFiles.filter(f => categoryOf(f.ext || extOf(f.name)) === 'image');
+  
+  if (images.length <= 1 || categoryOf(filteredFiles[previewIndex].ext || extOf(filteredFiles[previewIndex].name)) !== 'image') {
+    strip.classList.add('hidden');
+    return;
+  }
+  
+  strip.classList.remove('hidden');
+  strip.innerHTML = '';
+  images.forEach(imgFile => {
+    const idx = filteredFiles.findIndex(f => f.path === imgFile.path);
+    const div = document.createElement('div');
+    div.className = 'filmstrip-item' + (idx === previewIndex ? ' active' : '');
+    div.innerHTML = `<img src="${imgFile.url}" loading="lazy">`;
+    div.onclick = () => { if (idx !== previewIndex) openPreview(idx); };
+    strip.appendChild(div);
+  });
+  
+  // 滚动到当前激活项
+  const activeItem = strip.querySelector('.filmstrip-item.active');
+  if (activeItem) activeItem.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
 function openPreview(index) {
@@ -298,17 +405,21 @@ function openPreview(index) {
   const dl = document.getElementById('btn-download');
   const openNew = document.getElementById('btn-open-new');
   const rateSelect = document.getElementById('playback-rate');
+  const fullscreenBtn = document.getElementById('btn-fullscreen');
   
   body.innerHTML = ''; 
   resetPreviewState();
-  rateSelect.value = '1'; // 重置倍速
+  rateSelect.value = '1';
   rateSelect.classList.add('hidden');
+  fullscreenBtn.classList.add('hidden');
   
   title.textContent = f.name; dl.href = f.url; dl.download = f.name; openNew.href = f.url;
   document.getElementById('preview').classList.remove('hidden');
   ['btn-zoom-in','btn-zoom-out','btn-rotate','btn-reset','btn-open-new'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('btn-prev').style.visibility = index === 0 ? 'hidden' : 'visible';
   document.getElementById('btn-next').style.visibility = index === filteredFiles.length - 1 ? 'hidden' : 'visible';
+  
+  renderFilmstrip();
 
   if (cat === 'image') {
     previewState.isImage = true;
@@ -324,6 +435,7 @@ function openPreview(index) {
       previewState.startY = e.clientY - previewState.ty;
       img.style.cursor = 'grabbing';
     };
+    img.ondragstart = (e) => e.preventDefault(); // 防止拖拽选中
     window.onmousemove = (e) => {
       if (!previewState.isDragging) return;
       previewState.tx = e.clientX - previewState.startX;
@@ -346,11 +458,16 @@ function openPreview(index) {
       media = document.createElement('audio'); media.src = f.url; media.controls = true; media.autoplay = true;
     }
     body.appendChild(media);
-    // 绑定倍速事件
     rateSelect.onchange = (e) => { media.playbackRate = parseFloat(e.target.value); };
   } else if (cat === 'pdf') {
     openNew.classList.remove('hidden');
-    const ifr = document.createElement('iframe'); ifr.src = f.url; ifr.title = f.name; body.appendChild(ifr);
+    fullscreenBtn.classList.remove('hidden');
+    const ifr = document.createElement('iframe'); ifr.src = f.url; ifr.title = f.name; ifr.id = 'pdf-frame'; body.appendChild(ifr);
+    fullscreenBtn.onclick = () => {
+      if (ifr.requestFullscreen) ifr.requestFullscreen();
+      else if (ifr.webkitRequestFullscreen) ifr.webkitRequestFullscreen();
+      else if (ifr.msRequestFullscreen) ifr.msRequestFullscreen();
+    };
   } else if (cat === 'text') {
     if (f.size > 2 * 1024 * 1024) { body.innerHTML = '<div style="color:#fff;font-size:16px;">文件过大 (> 2MB)，请下载查看。</div>'; return; }
     const pre = document.createElement('pre'); pre.textContent = '加载中...'; body.appendChild(pre);
@@ -363,6 +480,7 @@ function openPreview(index) {
 function closePreview() {
   const body = document.getElementById('preview-body');
   body.innerHTML = ''; // 彻底清理停止媒体
+  document.getElementById('filmstrip').classList.add('hidden');
   resetPreviewState();
   document.getElementById('preview').classList.add('hidden');
   previewIndex = -1;
@@ -403,6 +521,18 @@ document.getElementById('btn-recent').onclick = () => {
 
 document.getElementById('clear-tags').onclick = window.clearAllFilters;
 
+// 复制当前列表
+document.getElementById('btn-copy-list').onclick = () => {
+  if (filteredFiles.length === 0) return;
+  const mdList = filteredFiles.map(f => `- [${f.name}](${f.url})`).join('\n');
+  navigator.clipboard.writeText(mdList).then(() => {
+    const btn = document.getElementById('btn-copy-list');
+    const orig = btn.textContent;
+    btn.textContent = '已复制!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+};
+
 document.getElementById('btn-close').onclick = closePreview;
 document.getElementById('btn-prev').onclick = () => navigatePreview(-1);
 document.getElementById('btn-next').onclick = () => navigatePreview(1);
@@ -413,14 +543,29 @@ document.getElementById('btn-rotate').onclick = () => { previewState.rotate = (p
 document.getElementById('btn-reset').onclick = () => { previewState.scale = 1; previewState.rotate = 0; previewState.tx = 0; previewState.ty = 0; updateImageTransform(); };
 
 document.addEventListener('keydown', e => {
+  // 搜索快捷键
   if (e.key === '/' && document.activeElement !== document.getElementById('search') && document.getElementById('preview').classList.contains('hidden')) {
     e.preventDefault(); document.getElementById('search').focus();
   }
   if (document.getElementById('preview').classList.contains('hidden')) return;
   
+  // 预览快捷键
   if (e.key === 'Escape') closePreview();
-  if (e.key === 'ArrowLeft') navigatePreview(-1);
-  if (e.key === 'ArrowRight') navigatePreview(1);
+  
+  const media = document.querySelector('#preview-body video, #preview-body audio');
+  if (media) {
+    // 音视频快捷键
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (media.paused) media.play(); else media.pause();
+    }
+    if (e.key === 'ArrowLeft') { media.currentTime = Math.max(0, media.currentTime - 5); }
+    if (e.key === 'ArrowRight') { media.currentTime = Math.min(media.duration || 0, media.currentTime + 5); }
+  } else {
+    // 图片切换快捷键
+    if (e.key === 'ArrowLeft') navigatePreview(-1);
+    if (e.key === 'ArrowRight') navigatePreview(1);
+  }
   
   if (!previewState.isImage) return;
   if (e.key === '+' || e.key === '=') { previewState.scale = Math.min(previewState.scale * 1.25, 10); updateImageTransform(); }
@@ -428,18 +573,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'r' || e.key === 'R') { previewState.rotate = (previewState.rotate + 90) % 360; updateImageTransform(); }
 });
 
-// 回到顶部按钮显隐
+// 回到顶部
 const backToTopBtn = document.getElementById('btn-back-top');
 window.onscroll = () => {
-  if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-    backToTopBtn.classList.add('show');
-  } else {
-    backToTopBtn.classList.remove('show');
-  }
+  if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) backToTopBtn.classList.add('show');
+  else backToTopBtn.classList.remove('show');
 };
-backToTopBtn.onclick = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
+backToTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
 // ===== 启动 =====
 async function init() {
@@ -452,12 +592,11 @@ async function init() {
 
   try {
     const res = await fetch('answers-index.json?t=' + Date.now());
-    if (!res.ok) throw new Error('未找到 answers-index.json，请确认 Actions 是否运行成功。');
+    if (!res.ok) throw new Error('未找到 answers-index.json。');
     const data = await res.json();
     
     allFiles = data.files.map(f => ({ ...f, url: CFG.pagesBase + encodePath(f.path) }));
     
-    // 统计数据类型
     let docs = 0, imgs = 0, vids = 0;
     allFiles.forEach(f => {
       const cat = categoryOf(f.ext || extOf(f.name));
