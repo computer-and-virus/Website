@@ -7,133 +7,73 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app-layout">
-  <!-- 左侧边栏 -->
-  <aside id="sidebar">
-    <div class="sidebar-header">
-      <h1 id="site-title" data-i18n="title">作业答案共享网站</h1>
-      <p id="status" data-i18n="loading">加载中...</p>
+<header>
+  <div class="header-left">
+    <h1>作业答案共享网站</h1>
+    <p id="status">加载中...</p>
+  </div>
+  <div class="header-right">
+    <div class="time-widget">
+      <div id="local-time">🕒 --:--:--</div>
+      <div id="uptime">⏱️ 计算中...</div>
     </div>
-    
-    <div class="sidebar-nav">
-      <div class="nav-group">
-        <div class="nav-title" data-i18n="nav_all">全部文件</div>
-        <ul id="tree-list">
-          <li class="nav-item active" data-path="" onclick="filterBySidebar('', this)">
-            <span class="nav-icon">📁</span> <span data-i18n="nav_root">根目录 (全部)</span>
-          </li>
-        </ul>
+    <div class="header-actions">
+      <div class="theme-colors">
+        <span data-color="blue" class="color-dot active" style="background:#0969da" title="极客蓝"></span>
+        <span data-color="green" class="color-dot" style="background:#1a7f37" title="护眼绿"></span>
+        <span data-color="purple" class="color-dot" style="background:#8250df" title="活力紫"></span>
+        <span data-color="red" class="color-dot" style="background:#cf222e" title="激情红"></span>
       </div>
-      
-      <div class="nav-group">
-        <div class="nav-title" data-i18n="nav_action">快捷操作</div>
-        <button id="btn-fav-filter" class="sidebar-btn">
-          ⭐ <span data-i18n="nav_fav">只看收藏</span>
-        </button>
-        <button id="btn-settings" class="sidebar-btn">
-          ⚙️ <span data-i18n="nav_settings">个性化设置</span>
-        </button>
-      </div>
+      <button id="btn-density" title="切换网格密度">◫ 紧凑</button>
+      <button id="view-toggle" title="切换视图模式">🔲 列表</button>
+      <button id="theme-toggle" title="切换深浅色">🌙</button>
     </div>
-  </aside>
+  </div>
+</header>
 
-  <!-- 右侧主内容 -->
-  <main id="main-content">
-    <header>
-      <div class="header-top">
-        <div class="time-widget">
-          <div id="local-time">🕒 <span data-i18n="local_time">本地时间</span>: --:--:--</div>
-          <div id="uptime">⏱️ <span data-i18n="uptime">已运行</span>: ...</div>
-        </div>
-        <div class="header-actions">
-          <button id="btn-lang" title="Language">EN</button>
-          <button id="btn-multi-select"><span id="multi-text" data-i18n="btn_multi">☑️ 多选</span></button>
-          <button id="btn-image-fit" class="hidden"><span id="fit-text" data-i18n="btn_fill">🖼️ 铺满</span></button>
-          <button id="view-toggle"><span id="view-text" data-i18n="btn_list">🔲 列表</span></button>
-          <button id="theme-toggle" title="深浅色">🌙</button>
-        </div>
-      </div>
-      
-      <section id="controls">
-        <div class="search-box">
-          <input id="search" placeholder="多关键词搜索 (按 / 聚焦)" data-i18n-ph="search_ph">
-          <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
-          <button id="btn-recent"><span data-i18n="btn_recent">🔥 最近更新</span></button>
-        </div>
-        <select id="ext-filter"><option value="" data-i18n="all_types">全部类型</option></select>
-        <select id="sort">
-          <option value="time-desc" data-i18n="sort_time_desc">时间 最新→最旧</option>
-          <option value="time-asc" data-i18n="sort_time_asc">时间 最旧→最新</option>
-          <option value="name-asc" data-i18n="sort_name_asc">名称 A→Z</option>
-          <option value="name-desc" data-i18n="sort_name_desc">名称 Z→A</option>
-        </select>
-      </section>
+<section id="controls">
+  <div class="search-box">
+    <input id="search" placeholder="多关键词搜索，空格分隔 (按 / 快速聚焦)">
+    <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
+    <button id="btn-recent" title="只显示最近7天的文件">🔥 最近更新</button>
+  </div>
+  <select id="ext-filter"><option value="">全部类型</option></select>
+  <select id="sort">
+    <option value="time-desc">时间 最新→最旧</option>
+    <option value="time-asc">时间 最旧→最新</option>
+    <option value="name-asc">名称 A→Z</option>
+    <option value="name-desc">名称 Z→A</option>
+    <option value="size-desc">大小 大→小</option>
+    <option value="size-asc">大小 小→大</option>
+  </select>
+</section>
 
-      <section id="tag-bar-container">
-        <div id="tag-bar"></div>
-        <button id="btn-expand-tags" class="hidden">展开更多</button>
-        <button id="clear-tags" class="hidden" data-i18n="btn_clear">清空筛选</button>
-        <button id="btn-copy-list" class="hidden" style="color:var(--primary); border:none; background:transparent; cursor:pointer;" data-i18n="btn_copy_all">复制当前列表</button>
-      </section>
-    </header>
+<section id="tag-bar-container">
+  <div id="tag-bar"></div>
+  <button id="btn-expand-tags" class="hidden">展开更多标签</button>
+  <button id="clear-tags" class="hidden">清空筛选</button>
+  <button id="btn-copy-list" class="hidden" style="color:var(--primary); border:none; background:transparent; cursor:pointer; font-size:13px; text-decoration:underline;">复制当前列表</button>
+</section>
 
-    <div id="skeleton-container" class="hidden">
-      <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
-      <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
-    </div>
-
-    <main id="grid" class="view-grid"></main>
-    
-    <!-- 批量操作悬浮栏 -->
-    <div id="batch-bar" class="hidden">
-      <span id="batch-count">已选择 0 项</span>
-      <button id="btn-batch-copy">📋 <span data-i18n="batch_copy">批量复制</span></button>
-      <button id="btn-batch-download">⬇️ <span data-i18n="batch_dl">批量下载</span></button>
-      <button id="btn-batch-cancel" data-i18n="batch_cancel">取消</button>
-    </div>
-  </main>
+<div id="skeleton-container" class="hidden">
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
 </div>
+
+<main id="grid" class="view-grid"></main>
 
 <button id="btn-back-top" class="hidden" title="回到顶部">⬆️</button>
 
-<!-- 设置弹窗 -->
-<div id="settings-modal" class="modal-mask hidden">
-  <div class="modal-content">
-    <h3 data-i18n="settings_title">个性化设置</h3>
-    
-    <div class="setting-group">
-      <label data-i18n="settings_bg">背景图片 URL (留空为默认)</label>
-      <input type="text" id="input-bg-url" placeholder="https://...">
-    </div>
-    
-    <div class="setting-group flex-group">
-      <label data-i18n="settings_default_theme">默认夜间模式</label>
-      <input type="checkbox" id="chk-default-dark">
-    </div>
-
-    <div class="setting-group flex-group">
-      <label data-i18n="settings_default_view">默认列表视图</label>
-      <input type="checkbox" id="chk-default-view">
-    </div>
-
-    <div class="setting-group flex-group">
-      <label data-i18n="settings_hide_sidebar">收起左侧边栏</label>
-      <input type="checkbox" id="chk-hide-sidebar">
-    </div>
-
-    <div style="display:flex; gap:10px; margin-top:20px;">
-      <button id="btn-save-settings" class="btn-primary" data-i18n="btn_save">保存设置</button>
-      <button id="btn-close-settings" class="btn-secondary" data-i18n="btn_cancel">取消</button>
-    </div>
-  </div>
-</div>
-
 <!-- 信息面板弹窗 -->
-<div id="info-modal" class="modal-mask hidden">
+<div id="info-modal" class="hidden">
   <div class="modal-content">
     <h3 id="modal-title">文件信息</h3>
     <div id="modal-body"></div>
-    <button id="modal-close" class="btn-secondary" style="margin-top:15px;width:100%;" data-i18n="btn_close">关闭</button>
+    <button id="modal-close" style="margin-top:15px; width:100%; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--btn-bg); cursor:pointer;">关闭</button>
   </div>
 </div>
 
@@ -143,25 +83,24 @@
     <span id="preview-title"></span>
     <span id="preview-actions">
       <select id="playback-rate" class="hidden">
-        <option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option><option value="2">2.0x</option>
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
       </select>
-      <button id="btn-pdf-view" class="hidden" data-i18n="btn_pdf_view">单页/双页</button>
-      <button id="btn-prev" data-i18n="btn_prev">◀ 上一张</button>
-      <button id="btn-next" data-i18n="btn_next">下一张 ▶</button>
-      <button id="btn-zoom-in" class="hidden" data-i18n="btn_zoom_in">➕ 放大</button>
-      <button id="btn-zoom-out" class="hidden" data-i18n="btn_zoom_out">➖ 缩小</button>
-      <button id="btn-rotate" class="hidden" data-i18n="btn_rotate">🔄 旋转</button>
-      <button id="btn-reset" class="hidden" data-i18n="btn_reset">♻️ 重置</button>
-      <button id="btn-fullscreen" class="hidden" data-i18n="btn_full">全屏</button>
-      <a id="btn-open-new" target="_blank" class="hidden" data-i18n="btn_new">新标签页</a>
-      <a id="btn-download" download data-i18n="btn_dl">下载</a>
-      <button id="btn-close" data-i18n="btn_close_esc">关闭 (Esc)</button>
+      <button id="btn-prev" title="上一张 (←)">◀ 上一张</button>
+      <button id="btn-next" title="下一张 (→)">下一张 ▶</button>
+      <button id="btn-zoom-in" class="hidden">放大</button>
+      <button id="btn-zoom-out" class="hidden">缩小</button>
+      <button id="btn-rotate" class="hidden">旋转</button>
+      <button id="btn-reset" class="hidden">重置</button>
+      <button id="btn-fullscreen" class="hidden">全屏</button>
+      <a id="btn-open-new" target="_blank" class="hidden">新标签页</a>
+      <a id="btn-download" download>下载</a>
+      <button id="btn-close">关闭 (Esc)</button>
     </span>
   </div>
   <div id="preview-body"></div>
-  <div id="audio-wave" class="hidden">
-    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-  </div>
   <div id="filmstrip" class="hidden"></div>
 </div>
 
