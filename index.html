@@ -22,7 +22,6 @@
           <li class="nav-item active" data-path="" onclick="filterBySidebar('', this)">
             <span class="nav-icon">📁</span> <span data-i18n="nav_root">根目录 (全部)</span>
           </li>
-          <!-- 动态生成的目录树将注入这里 -->
         </ul>
       </div>
       
@@ -43,21 +42,21 @@
     <header>
       <div class="header-top">
         <div class="time-widget">
-          <div id="local-time">🕒 --:--:--</div>
-          <div id="uptime">⏱️ 计算中...</div>
+          <div id="local-time">🕒 <span data-i18n="local_time">本地时间</span>: --:--:--</div>
+          <div id="uptime">⏱️ <span data-i18n="uptime">已运行</span>: ...</div>
         </div>
         <div class="header-actions">
-          <button id="btn-lang" title="Language">中 / EN</button>
-          <button id="btn-multi-select" title="多选模式">☑️ 多选</button>
-          <button id="btn-image-fit" title="图片显示模式">🖼️ 留白</button>
-          <button id="view-toggle" title="切换视图">🔲 列表</button>
+          <button id="btn-lang" title="Language">EN</button>
+          <button id="btn-multi-select"><span id="multi-text" data-i18n="btn_multi">☑️ 多选</span></button>
+          <button id="btn-image-fit" class="hidden">🖼️ <span id="fit-text" data-i18n="btn_fill">铺满</span></button>
+          <button id="view-toggle">🔲 <span id="view-text" data-i18n="btn_list">列表</span></button>
           <button id="theme-toggle" title="深浅色">🌙</button>
         </div>
       </div>
       
       <section id="controls">
         <div class="search-box">
-          <input id="search" placeholder="多关键词搜索 (按 / 聚焦)">
+          <input id="search" placeholder="多关键词搜索 (按 / 聚焦)" data-i18n-ph="search_ph">
           <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
           <button id="btn-recent" title="最近7天">🔥 <span data-i18n="btn_recent">最近更新</span></button>
         </div>
@@ -74,7 +73,7 @@
         <div id="tag-bar"></div>
         <button id="btn-expand-tags" class="hidden">展开更多</button>
         <button id="clear-tags" class="hidden" data-i18n="btn_clear">清空筛选</button>
-        <button id="btn-copy-list" class="hidden" style="color:var(--primary); border:none; background:transparent; cursor:pointer;">复制当前列表</button>
+        <button id="btn-copy-list" class="hidden" style="color:var(--primary); border:none; background:transparent; cursor:pointer;" data-i18n="btn_copy_all">复制当前列表</button>
       </section>
     </header>
 
@@ -88,9 +87,9 @@
     <!-- 批量操作悬浮栏 -->
     <div id="batch-bar" class="hidden">
       <span id="batch-count">已选择 0 项</span>
-      <button id="btn-batch-copy">📋 批量复制</button>
-      <button id="btn-batch-download">⬇️ 批量下载</button>
-      <button id="btn-batch-cancel">取消</button>
+      <button id="btn-batch-copy">📋 <span data-i18n="batch_copy">批量复制</span></button>
+      <button id="btn-batch-download">⬇️ <span data-i18n="batch_dl">批量下载</span></button>
+      <button id="btn-batch-cancel" data-i18n="batch_cancel">取消</button>
     </div>
   </main>
 </div>
@@ -100,13 +99,32 @@
 <!-- 设置弹窗 -->
 <div id="settings-modal" class="modal-mask hidden">
   <div class="modal-content">
-    <h3>个性化设置</h3>
-    <div class="setting-row">
-      <label>卡片背景图片 (输入URL，留空恢复默认)：</label>
+    <h3 data-i18n="settings_title">个性化设置</h3>
+    
+    <div class="setting-group">
+      <label data-i18n="settings_bg">背景图片 URL (留空为默认)</label>
       <input type="text" id="input-bg-url" placeholder="https://...">
     </div>
-    <button id="btn-save-settings" class="btn-primary">保存设置</button>
-    <button id="btn-close-settings" class="btn-secondary">取消</button>
+    
+    <div class="setting-group flex-group">
+      <label data-i18n="settings_default_theme">默认夜间模式</label>
+      <input type="checkbox" id="chk-default-dark">
+    </div>
+
+    <div class="setting-group flex-group">
+      <label data-i18n="settings_default_view">默认列表视图</label>
+      <input type="checkbox" id="chk-default-list">
+    </div>
+
+    <div class="setting-group flex-group">
+      <label data-i18n="settings_hide_sidebar">收起左侧边栏</label>
+      <input type="checkbox" id="chk-hide-sidebar">
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button id="btn-save-settings" class="btn-primary" data-i18n="btn_save">保存设置</button>
+      <button id="btn-close-settings" class="btn-secondary" data-i18n="btn_cancel">取消</button>
+    </div>
   </div>
 </div>
 
@@ -115,7 +133,7 @@
   <div class="modal-content">
     <h3 id="modal-title">文件信息</h3>
     <div id="modal-body"></div>
-    <button id="modal-close" class="btn-secondary" style="margin-top:15px;width:100%;">关闭</button>
+    <button id="modal-close" class="btn-secondary" style="margin-top:15px;width:100%;" data-i18n="btn_close">关闭</button>
   </div>
 </div>
 
@@ -127,24 +145,22 @@
       <select id="playback-rate" class="hidden">
         <option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option><option value="2">2.0x</option>
       </select>
-      <button id="btn-pdf-view" class="hidden">切换单页/双页</button>
+      <button id="btn-pdf-view" class="hidden" data-i18n="btn_pdf_view">单页/双页</button>
       <button id="btn-prev">◀</button>
       <button id="btn-next">▶</button>
-      <button id="btn-zoom-in" class="hidden">放大</button>
-      <button id="btn-zoom-out" class="hidden">缩小</button>
-      <button id="btn-rotate" class="hidden">旋转</button>
-      <button id="btn-reset" class="hidden">重置</button>
-      <button id="btn-fullscreen" class="hidden">全屏</button>
-      <a id="btn-open-new" target="_blank" class="hidden">新标签页</a>
-      <a id="btn-download" download>下载</a>
-      <button id="btn-close">关闭(Esc)</button>
+      <button id="btn-zoom-in" class="hidden">➕</button>
+      <button id="btn-zoom-out" class="hidden">➖</button>
+      <button id="btn-rotate" class="hidden">🔄</button>
+      <button id="btn-reset" class="hidden">♻️</button>
+      <button id="btn-fullscreen" class="hidden" data-i18n="btn_full">全屏</button>
+      <a id="btn-open-new" target="_blank" class="hidden" data-i18n="btn_new">新标签页</a>
+      <a id="btn-download" download data-i18n="btn_dl">下载</a>
+      <button id="btn-close" data-i18n="btn_close_esc">关闭 (Esc)</button>
     </span>
   </div>
   <div id="preview-body"></div>
-  
-  <!-- 音频专属波形背景 -->
   <div id="audio-wave" class="hidden">
-    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
   </div>
   <div id="filmstrip" class="hidden"></div>
 </div>
