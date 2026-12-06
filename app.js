@@ -127,7 +127,7 @@ function applyFilters() {
   let list = allFiles.slice();
   if (q) list = list.filter(f => f.name.toLowerCase().includes(q));
   if (ext) list = list.filter(f => f.ext === ext);
-  if (activeTags.size > 0) list = list.filter(f => f.tags.some(t => activeTags.has(t)));
+  if (activeTags.size > 0) list = list.filter(f => Array.from(activeTags).every(t => f.tags.includes(t)));
 
   if (sort === 'name-asc') list.sort((a,b) => a.name.localeCompare(b.name));
   if (sort === 'name-desc') list.sort((a,b) => b.name.localeCompare(a.name));
