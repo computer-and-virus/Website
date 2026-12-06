@@ -3,24 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>作业答案共享</title>
+<title>作业答案共享网站</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="header-left">
-    <h1>作业答案共享</h1>
+    <h1>作业答案共享网站</h1>
     <p id="status">加载中...</p>
   </div>
-  <div class="header-actions">
-    <button id="view-toggle" title="切换视图模式">🔲 列表</button>
-    <button id="theme-toggle" title="切换深浅色">🌙</button>
+  <div class="header-right">
+    <div class="time-widget">
+      <div id="local-time">🕒 --:--:--</div>
+      <div id="uptime">⏱️ 计算中...</div>
+    </div>
+    <div class="header-actions">
+      <button id="view-toggle" title="切换视图模式">🔲 列表</button>
+      <button id="theme-toggle" title="切换深浅色">🌙</button>
+    </div>
   </div>
 </header>
 
 <section id="controls">
   <div class="search-box">
     <input id="search" placeholder="按文件名搜索 (按 / 快速聚焦)">
+    <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
     <button id="btn-recent" title="只显示最近7天的文件">🔥 最近更新</button>
   </div>
   <select id="ext-filter"><option value="">全部类型</option></select>
@@ -51,18 +58,26 @@
 
 <main id="grid" class="view-grid"></main>
 
+<button id="btn-back-top" class="hidden" title="回到顶部">⬆️</button>
+
 <!-- 预览层 -->
 <div id="preview" class="hidden">
   <div id="preview-toolbar">
     <span id="preview-title"></span>
     <span id="preview-actions">
+      <select id="playback-rate" class="hidden">
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+      </select>
       <button id="btn-prev" title="上一张 (←)">◀ 上一张</button>
       <button id="btn-next" title="下一张 (→)">下一张 ▶</button>
       <button id="btn-zoom-in" class="hidden">放大</button>
       <button id="btn-zoom-out" class="hidden">缩小</button>
       <button id="btn-rotate" class="hidden">旋转</button>
       <button id="btn-reset" class="hidden">重置</button>
-      <a id="btn-open-new" target="_blank" class="hidden">新标签页打开</a>
+      <a id="btn-open-new" target="_blank" class="hidden">新标签页</a>
       <a id="btn-download" download>下载</a>
       <button id="btn-close">关闭 (Esc)</button>
     </span>
