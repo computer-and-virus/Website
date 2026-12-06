@@ -18,6 +18,13 @@
       <div id="uptime">⏱️ 计算中...</div>
     </div>
     <div class="header-actions">
+      <div class="theme-colors">
+        <span data-color="blue" class="color-dot active" style="background:#0969da" title="极客蓝"></span>
+        <span data-color="green" class="color-dot" style="background:#1a7f37" title="护眼绿"></span>
+        <span data-color="purple" class="color-dot" style="background:#8250df" title="活力紫"></span>
+        <span data-color="red" class="color-dot" style="background:#cf222e" title="激情红"></span>
+      </div>
+      <button id="btn-density" title="切换网格密度">◫ 紧凑</button>
       <button id="view-toggle" title="切换视图模式">🔲 列表</button>
       <button id="theme-toggle" title="切换深浅色">🌙</button>
     </div>
@@ -26,7 +33,7 @@
 
 <section id="controls">
   <div class="search-box">
-    <input id="search" placeholder="按文件名搜索 (按 / 快速聚焦)">
+    <input id="search" placeholder="多关键词搜索，空格分隔 (按 / 快速聚焦)">
     <button id="btn-clear-search" class="hidden" title="清空搜索">×</button>
     <button id="btn-recent" title="只显示最近7天的文件">🔥 最近更新</button>
   </div>
@@ -45,6 +52,7 @@
   <div id="tag-bar"></div>
   <button id="btn-expand-tags" class="hidden">展开更多标签</button>
   <button id="clear-tags" class="hidden">清空筛选</button>
+  <button id="btn-copy-list" class="hidden" style="color:var(--primary); border:none; background:transparent; cursor:pointer; font-size:13px; text-decoration:underline;">复制当前列表</button>
 </section>
 
 <div id="skeleton-container" class="hidden">
@@ -59,6 +67,15 @@
 <main id="grid" class="view-grid"></main>
 
 <button id="btn-back-top" class="hidden" title="回到顶部">⬆️</button>
+
+<!-- 信息面板弹窗 -->
+<div id="info-modal" class="hidden">
+  <div class="modal-content">
+    <h3 id="modal-title">文件信息</h3>
+    <div id="modal-body"></div>
+    <button id="modal-close" style="margin-top:15px; width:100%; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--btn-bg); cursor:pointer;">关闭</button>
+  </div>
+</div>
 
 <!-- 预览层 -->
 <div id="preview" class="hidden">
@@ -77,12 +94,14 @@
       <button id="btn-zoom-out" class="hidden">缩小</button>
       <button id="btn-rotate" class="hidden">旋转</button>
       <button id="btn-reset" class="hidden">重置</button>
+      <button id="btn-fullscreen" class="hidden">全屏</button>
       <a id="btn-open-new" target="_blank" class="hidden">新标签页</a>
       <a id="btn-download" download>下载</a>
       <button id="btn-close">关闭 (Esc)</button>
     </span>
   </div>
   <div id="preview-body"></div>
+  <div id="filmstrip" class="hidden"></div>
 </div>
 
 <script src="app.js"></script>
