@@ -12,11 +12,17 @@
     <h1>作业答案共享</h1>
     <p id="status">加载中...</p>
   </div>
-  <button id="theme-toggle" title="切换深浅色">🌙</button>
+  <div class="header-actions">
+    <button id="view-toggle" title="切换视图模式">🔲 列表</button>
+    <button id="theme-toggle" title="切换深浅色">🌙</button>
+  </div>
 </header>
 
 <section id="controls">
-  <input id="search" placeholder="按文件名搜索 (按 / 快速聚焦)">
+  <div class="search-box">
+    <input id="search" placeholder="按文件名搜索 (按 / 快速聚焦)">
+    <button id="btn-recent" title="只显示最近7天的文件">🔥 最近更新</button>
+  </div>
   <select id="ext-filter"><option value="">全部类型</option></select>
   <select id="sort">
     <option value="time-desc">时间 最新→最旧</option>
@@ -30,16 +36,28 @@
 
 <section id="tag-bar-container">
   <div id="tag-bar"></div>
+  <button id="btn-expand-tags" class="hidden">展开更多标签</button>
   <button id="clear-tags" class="hidden">清空筛选</button>
 </section>
 
-<div id="loading" class="hidden">加载中，请稍候...</div>
-<main id="grid"></main>
+<div id="skeleton-container" class="hidden">
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+  <div class="skeleton-card"></div>
+</div>
 
+<main id="grid" class="view-grid"></main>
+
+<!-- 预览层 -->
 <div id="preview" class="hidden">
   <div id="preview-toolbar">
     <span id="preview-title"></span>
     <span id="preview-actions">
+      <button id="btn-prev" title="上一张 (←)">◀ 上一张</button>
+      <button id="btn-next" title="下一张 (→)">下一张 ▶</button>
       <button id="btn-zoom-in" class="hidden">放大</button>
       <button id="btn-zoom-out" class="hidden">缩小</button>
       <button id="btn-rotate" class="hidden">旋转</button>
