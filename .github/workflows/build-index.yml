@@ -1,0 +1,25 @@
+name: Build File Index
+
+on:
+  push:
+    paths:
+      - 'answers/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 必须获取完整历史才能读取 git log 时间
+      - name: Generate JSON
+        run: node scripts/generate-index.js
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add answers-index.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update file index [skip ci]" && git push)
